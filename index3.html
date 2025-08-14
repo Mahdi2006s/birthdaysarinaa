@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Sarina</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffe6f0;
+  font-family: sans-serif;
+  text-align: center;
+  direction: rtl;
+}
+.cake {
+  position: relative;
+  margin: 100px auto 50px;
+  width: 300px;
+  height: 200px;
+  background: pink;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.cake::before {
+  content: "";
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  width: 100%;
+  height: 20px;
+  background: #ffb6c1;
+  border-radius: 0 0 10px 10px;
+}
+.candle {
+  position: absolute;
+  bottom: 100%;
+  width: 8px;
+  height: 50px;
+  background: white;
+  border-radius: 2px;
+}
+.flame {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 15px;
+  background: radial-gradient(ellipse at center, yellow 0%, orange 70%, transparent 100%);
+  border-radius: 50%;
+  animation: flicker 0.2s infinite;
+}
+@keyframes flicker {
+  0% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.2); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+#card {
+  width: 300px;
+  margin: 0 auto;
+  perspective: 1000px;
+}
+.card-front, .card-inside {
+  background: white;
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  padding: 20px;
+}
+.card-front {
+  cursor: pointer;
+  font-weight: bold;
+  background: linear-gradient(to bottom right, #ffccdd, #ffffff);
+}
+.card-inside {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.left-poem, .right-message {
+  width: 50%;
+}
+</style>
+</head>
+<body>
+
+<div class="cake" id="cake"></div>
+
+<div id="card" style="display:none">
+  <div class="card-front" onclick="openCard()">سارینا امانی</div>
+  <div class="card-inside" style="display:none">
+    <div class="left-poem">
+      یک جهان قاصدک ناز به راهت باشد<br>
+      بوی گل، نذر قشنگی نگاهت باشد<br>
+      و خداوند شب و روز و تمام لحظات<br>
+      با همه قدرت خود پشت و پناهت باشد<br>
+      تولدت مبارک
+    </div>
+    <div class="right-message">
+      تولدت مبارک امیدوارم بهترین ها برات رقم بخوره و آرزو هات خاطره بشن
+    </div>
+  </div>
+</div>
+
+<script>
+// ایجاد ۱۹ شمع روی کیک
+const cake = document.getElementById("cake");
+for (let i = 0; i < 19; i++) {
+  const candle = document.createElement("div");
+  candle.className = "candle";
+  candle.style.left = (10 + i * (280 / 18)) + "px";
+  const flame = document.createElement("div");
+  flame.className = "flame";
+  candle.appendChild(flame);
+  cake.appendChild(candle);
+}
+
+let flames = document.querySelectorAll(".flame");
+
+// دسترسی به میکروفون و فوت کردن شمع‌ها
+navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+  const audioCtx = new AudioContext();
+  const source = audioCtx.createMediaStreamSource(stream);
+  const analyser = audioCtx.createAnalyser();
+  source.connect(analyser);
+  const dataArray = new Uint8Array(analyser.fftSize);
+
+  function detectBlow() {
+    analyser.getByteFrequencyData(dataArray);
+    let volume = dataArray.reduce((a, b) => a + b) / dataArray.length;
+    if (volume > 30) {
+      flames.forEach(f => f.style.display = "none");
+      document.getElementById("card").style.display = "block";
+    }
+    requestAnimationFrame(detectBlow);
+  }
+  detectBlow();
+});
+
+function openCard() {
+  document.querySelector(".card-front").style.display = "none";
+  document.querySelector(".card-inside").style.display = "flex";
+}
+</script>
+
+</body>
+</html>
